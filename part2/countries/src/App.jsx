@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
 import countryService from "./services/countries"
 import DisplayCountries from "./components/DisplayCountries"
+import DisplayCountry from "./components/DisplayCountry"
 
 const App = () => {
   const [countries, setCountries] = useState(null)
   const [filterCountry, setFilterCountry] = useState('')
+  const [showCountry, setShowCountry] = useState(null)
 
   useEffect(() => {
     countryService.getAll().then((initialCountries) => {
@@ -18,6 +20,11 @@ const App = () => {
 
   const handleFilterCountryChange = (event) => {
     setFilterCountry(event.target.value)
+    setShowCountry(null)
+  }
+
+  const handleShowCountry = (country) => {
+    setShowCountry(country)
   }
 
   const showCountries = filterCountry !== '' ? countries.filter(country => country.name.common.toLowerCase().includes(filterCountry.toLowerCase())) : []
@@ -29,9 +36,14 @@ const App = () => {
     </div>
     {
       showCountries.length > 0 ?
-        <DisplayCountries countries={showCountries} />
+        <DisplayCountries countries={showCountries} handleShow={handleShowCountry} />
         :
         <></>
+    }
+    {
+      showCountry !== null ?
+        <DisplayCountry country={showCountry} />
+        : <></>
     }
   </>)
 
