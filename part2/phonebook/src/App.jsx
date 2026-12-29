@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Filter from './components/Filter'
 import Persons from './components/Persons'
 import PersonForm from './components/PersonForm'
-import axios from 'axios'
+import personService from './services/persons'
 
 const App = () => {
   const [persons, setPersons] = useState([])
@@ -12,13 +12,10 @@ const App = () => {
   const [searchName, setSearchName] = useState('')
 
   useEffect(() => {
-    console.log("effect")
-
-    axios
-      .get('http://localhost:3001/persons')
-      .then((response) => {
-        console.log("promise fulfilled")
-        setPersons(response.data)
+    personService
+      .getAll()
+      .then((initialPersons) => {
+        setPersons(initialPersons)
       })
   }, [])
 
@@ -33,18 +30,43 @@ const App = () => {
   }
   const addPerson = (event) => {
     event.preventDefault()
-    if (persons.some((value) => value.name === newName)) {
-      alert(`${newName} is already added to phonebook`)
-      return
-    }
-    const person = {
+    const newPerson = {
       name: newName,
       number: newNumber,
-      id: crypto.randomUUID()
     }
-    setPersons(persons.concat(person))
-    setNewName('')
-    setNewNumber('')
+    const foundPerson = persons.find(person => person.name === newName)
+    if (foundPerson !== undefined) {
+      if (window.confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+        personService
+          .update(foundPerson.id, newPerson)
+          .then(updatedPerson => {
+            setPersons(prev => prev.map(person => person.id === updatedPerson.id ? updatedPerson : person))
+          })
+          .catch(error => {
+            if (error.response?.status === 404) {
+              alert(`the person '${newName}' was already deleted from server`)
+              setPersons(prev => prev.filter(person => person.id !== foundPerson.id))
+            } else {
+              alert(`updating '${newName}' failed: ${error.message}`)
+            }
+          })
+      }
+      return
+    }
+    personService.create(newPerson).then(returnPerson => {
+      setPersons(prev => prev.concat(returnPerson))
+      setNewName('')
+      setNewNumber('')
+    })
+  }
+  const handleDeletePerson = (id) => {
+    const toDeletePerson = persons.find((person) => person.id === id)
+    if (!window.confirm(`Delete ${toDeletePerson.name}`)) {
+      return
+    }
+    personService.deletePerson(id).then(() => {
+      setPersons(prev => prev.filter((person) => person.id !== id))
+    })
   }
 
   return (
@@ -60,7 +82,7 @@ const App = () => {
         handleNumberChange={handleNumberChange}
       />
       <h2>Numbers</h2>
-      <Persons persons={persons} searchName={searchName} />
+      <Persons persons={persons} searchName={searchName} handleDelete={handleDeletePerson} />
     </div>
   )
 }
