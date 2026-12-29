@@ -9,6 +9,11 @@
       "name": "Dan Abramov",
       "number": "123",
       "id": "3"
+    },
+    {
+      "name": "test",
+      "number": "123",
+      "id": "dzAPXHEp1X4"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
