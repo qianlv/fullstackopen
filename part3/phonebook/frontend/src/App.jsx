@@ -57,7 +57,7 @@ const App = () => {
               setPersons(prev => prev.filter(person => person.id !== foundPerson.id))
               notify(`Information of ${newName} has already been deleted from server`, true)
             } else {
-              notify(`Updating ${newName} failed: ${error.message}`, true)
+              notify(`Updating ${newName} failed: ${ error.response?.data?.error ?? error.message }`, true)
             }
           })
       }
@@ -67,12 +67,14 @@ const App = () => {
       setPersons(prev => prev.concat(returnPerson))
       setNewName('')
       setNewNumber('')
-      notify(`Added ${returnPerson.name}`)
+      notify(`Added ${ returnPerson.name }`)
+    }).catch(error => {
+      notify(error.response.data.error, true)
     })
   }
   const handleDeletePerson = (id) => {
     const toDeletePerson = persons.find((person) => person.id === id)
-    if (!window.confirm(`Delete ${toDeletePerson.name}`)) {
+    if (!window.confirm(`Delete ${ toDeletePerson.name }`)) {
       return
     }
     personService.deletePerson(id).then(() => {
@@ -80,9 +82,9 @@ const App = () => {
     }).catch((error) => {
       if (error.response?.status === 404) {
         setPersons(prev => prev.filter((person) => person.id !== id))
-        notify(`Information of ${toDeletePerson.name} has already been deleted from server`, true)
+        notify(`Information of ${ toDeletePerson.name } has already been deleted from server`, true)
       } else {
-        notify(`Deleting ${toDeletePerson.name} failed: ${error.message}`, true)
+        notify(`Deleting ${ toDeletePerson.name } failed: ${ error.message }`, true)
       }
     })
   }
