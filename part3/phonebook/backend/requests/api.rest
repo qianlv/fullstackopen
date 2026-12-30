@@ -1,17 +1,27 @@
-### 3.1 GET all persons
-GET http://localhost:3001/api/persons
+@host = http://localhost:3001
 
-### 3.2 GET info page
-GET http://localhost:3001/info
+# Run requests from top to bottom: requests using {{...response...}} need the
+# named request (getAll / createPerson) to have been run first.
 
-### 3.3 GET a single person (existing id)
-GET http://localhost:3001/api/persons/1
+### GET all persons
+# @name getAll
+GET {{host}}/api/persons
 
-### 3.3 GET a single person (missing id) -> expect 404
-GET http://localhost:3001/api/persons/999
+### GET info page
+GET {{host}}/info
 
-### 3.5 POST a new person -> expect the new person with generated id
-POST http://localhost:3001/api/persons
+### GET single person (id taken from the GET all response)
+GET {{host}}/api/persons/{{getAll.response.body.$[0].id}}
+
+### GET single person (malformed id) -> expect 400 malformatted id
+GET {{host}}/api/persons/not-an-objectid
+
+### GET single person (valid but non-existent id) -> expect 404
+GET {{host}}/api/persons/000000000000000000000000
+
+### POST a new person -> returns the person with a generated id
+# @name createPerson
+POST {{host}}/api/persons
 Content-Type: application/json
 
 {
@@ -19,24 +29,25 @@ Content-Type: application/json
   "number": "123-456-789"
 }
 
-### 3.6 POST without name -> expect 400 with error
-POST http://localhost:3001/api/persons
+### POST without name -> expect 400 name is missing
+POST {{host}}/api/persons
 Content-Type: application/json
 
 {
   "number": "123-456-789"
 }
 
-### 3.6 POST without number -> expect 400 with error
-POST http://localhost:3001/api/persons
+### POST without number -> expect 400 number is missing
+POST {{host}}/api/persons
 Content-Type: application/json
 
 {
   "name": "Alan Turing"
 }
 
-### 3.6 POST with an existing name -> expect 400 with error
-POST http://localhost:3001/api/persons
+### POST with an existing name -> currently allowed (200);
+### uniqueness validation is added in a later exercise
+POST {{host}}/api/persons
 Content-Type: application/json
 
 {
@@ -44,8 +55,29 @@ Content-Type: application/json
   "number": "000-000"
 }
 
-### 3.4 DELETE an existing person -> expect 204
-DELETE http://localhost:3001/api/persons/1
+### GET the person created above
+GET {{host}}/api/persons/{{createPerson.response.body.$.id}}
 
-### 3.4 DELETE the same person again -> 204 or 404 are both fine
-DELETE http://localhost:3001/api/persons/1
+### PUT update the created person's number -> expect 200 updated person
+PUT {{host}}/api/persons/{{createPerson.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Grace Hopper",
+  "number": "999-888-777"
+}
+
+### PUT with a non-existent id -> expect 404
+PUT {{host}}/api/persons/000000000000000000000000
+Content-Type: application/json
+
+{
+  "name": "Nobody",
+  "number": "000"
+}
+
+### DELETE the created person -> expect 204
+DELETE {{host}}/api/persons/{{createPerson.response.body.$.id}}
+
+### DELETE the same person again -> expect 204
+DELETE {{host}}/api/persons/{{createPerson.response.body.$.id}}
