@@ -1,1 +1,6 @@
 part2-notes-frontend/
+
+# Environment files (keep secrets out of git)
+.env
+.env.*
+*.local

@@ -25,6 +25,7 @@ let persons = [
   }
 ]
 
+app.use(express.static('dist'))
 app.use(express.json())
 
 morgan.token('request-json', (req) =>
@@ -52,7 +53,7 @@ app.post('/api/persons', (request, response) => {
 })
 
 app.get('/info', (request, response) => {
-  response.send(`<p>Phonebook has info for ${persons.length} peopole</p><p>${new Date()}</p>`)
+  response.send(`<p>Phonebook has info for ${persons.length} people</p><p>${new Date()}</p>`)
 })
 
 app.get('/api/persons/:id', (request, response) => {
@@ -71,8 +72,29 @@ app.delete('/api/persons/:id', (request, response) => {
   response.status(204).end()
 })
 
+app.put('/api/persons/:id', (request, response) => {
+  const id = request.params.id
+  const { name, number } = request.body ?? {}
+  if (!name) return response.status(400).json({ error: 'name is missing' })
+  if (!number) return response.status(400).json({ error: 'number is missing' })
 
-const PORT = 3001
+  const person = persons.find(person => person.id === id)
+  if (!person) {
+    response.status(404).end()
+  } else {
+    const newPerson = {
+      name,
+      number,
+      id
+    }
+    persons = persons.map(person => person.id === id ? newPerson : person)
+    response.json(newPerson)
+  }
+})
+
+
+
+const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 })
