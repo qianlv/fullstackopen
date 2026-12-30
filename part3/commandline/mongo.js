@@ -8,7 +8,7 @@ if (args.length !== 1 && args.length !== 3) {
 
 const [password, name, number] = args
 
-const url = `mongodb+srv://qianlv7_db_user:${encodeURIComponent(password)}@cluster0.tz3xj1u.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`
+const url = `mongodb+srv://qianlv7_db_user:${encodeURIComponent(password)}@cluster0.tz3xj1u.mongodb.net/phonebook?retryWrites=true&w=majority&appName=Cluster0`
 
 mongoose.connect(url, { family: 4 }).catch(error => {
   console.error('error:', error.message)
