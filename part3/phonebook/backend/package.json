@@ -13,6 +13,7 @@
     "deploy": "fly deploy",
     "deploy:full": "npm run build:ui && npm run deploy",
     "logs:prod": "fly logs",
+    "lint": "eslint .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
@@ -22,6 +23,10 @@
     "morgan": "^1.12.1"
   },
   "devDependencies": {
-    "@flydotio/dockerfile": "^0.7.16"
+    "@eslint/js": "^10.0.1",
+    "@flydotio/dockerfile": "^0.7.16",
+    "@stylistic/eslint-plugin": "^6.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }
