@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "types": ["node"]
+  },
+  "typeAcquisition": { "enable": false },
+  "exclude": ["node_modules", "dist", "coverage"]
+}
