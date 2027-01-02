@@ -3,6 +3,7 @@ import Blog from './components/Blog'
 import LoginForm from './components/LoginForm'
 import Notification from './components/Notification'
 import BlogForm from './components/BlogForm'
+import Toggleable from './components/Togglable'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -12,6 +13,7 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
+  const blogFormRef = useRef()
 
   const notificationTimer = useRef(null)
 
@@ -67,8 +69,35 @@ const App = () => {
     try {
       const newBlog = await blogService.create(blog)
       setBlogs(prev => prev.concat(newBlog))
+      blogFormRef.current.toggleVisibility()
       notify(`a new blog ${newBlog.title} by ${newBlog.author} added`)
       return true
+    } catch (error) {
+      notify(error.response?.data?.error ?? error.message, true)
+      return false
+    }
+  }
+
+  const updateBlog = async (blog) => {
+    try {
+      const updatedBlog = await blogService.update(blog)
+      setBlogs(prev => prev.map(blog => blog.id === updatedBlog.id ? updatedBlog : blog))
+      notify(`updated ${updatedBlog.title} success`)
+    } catch (error) {
+      notify(error.response?.data?.error ?? error.message, true)
+      return false
+    }
+  }
+
+  const deleteBlog = async (toRemoveBlog) => {
+    if (!window.confirm(`Remove ${toRemoveBlog.title} by ${toRemoveBlog.author}`)) {
+      return
+    }
+
+    try {
+      await blogService.remove(toRemoveBlog.id)
+      setBlogs(prev => prev.filter(blog => blog.id !== toRemoveBlog.id))
+      notify(`remove ${toRemoveBlog.title} by ${toRemoveBlog.author} success`)
     } catch (error) {
       notify(error.response?.data?.error ?? error.message, true)
       return false
@@ -99,9 +128,21 @@ const App = () => {
                 {user.name} logged in <button onClick={handleLogout}>logout</button>
               </label>
             </div>
-            <BlogForm createBlog={createBlog} />
-            {blogs.map(blog =>
-              <Blog key={blog.id} blog={blog} />)}
+            <Toggleable buttonLabel='create new blog' ref={blogFormRef}>
+              <BlogForm createBlog={createBlog} />
+            </Toggleable>
+            {
+              [...blogs]
+                .sort((aBlog, bBlog) => bBlog.likes - aBlog.likes)
+                .map(blog =>
+                  <Blog
+                    key={blog.id}
+                    blog={blog}
+                    user={user}
+                    updateBlog={updateBlog}
+                    deleteBlog={deleteBlog}
+                  />)
+            }
           </div>
         )
       }
