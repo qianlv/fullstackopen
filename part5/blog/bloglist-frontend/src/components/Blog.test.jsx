@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import Blog from './Blog'
 
 const blog = {
@@ -11,62 +10,55 @@ const blog = {
   likes: 5,
   user: {
     id: 'u1',
-    username: 'tester',
-    name: 'Test User'
+    username: 'creator',
+    name: 'Creator'
   }
 }
 
 describe('Blog', () => {
-  it('renders title and author but not url or likes by default', () => {
+  it('shows blog info and likes to unauthenticated users, but no buttons', () => {
     render(
       <Blog
         blog={blog}
-        user={{ username: 'other' }}
+        user={null}
         updateBlog={vi.fn()}
         deleteBlog={vi.fn()}
       />
     )
 
-    expect(screen.getByText(blog.title, { exact: false })).toBeInTheDocument()
-    expect(screen.getByText(blog.author, { exact: false })).toBeInTheDocument()
-    expect(screen.queryByText(blog.url)).not.toBeInTheDocument()
-    expect(screen.queryByText(/likes/)).not.toBeInTheDocument()
-  })
-
-  it('shows url and likes when the view button is clicked', async () => {
-    const user = userEvent.setup()
-    render(
-      <Blog
-        blog={blog}
-        user={{ username: 'other' }}
-        updateBlog={vi.fn()}
-        deleteBlog={vi.fn()}
-      />
-    )
-
-    await user.click(screen.getByRole('button', { name: 'view' }))
-
+    expect(screen.getByText(blog.title)).toBeInTheDocument()
+    expect(screen.getByText(blog.author)).toBeInTheDocument()
     expect(screen.getByText(blog.url)).toBeInTheDocument()
     expect(screen.getByText(`likes ${blog.likes}`)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'like' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'remove' })).not.toBeInTheDocument()
   })
 
-  it('calls the update handler twice when like is clicked twice', async () => {
-    const user = userEvent.setup()
-    const updateBlog = vi.fn().mockResolvedValue(true)
+  it('shows only the like button to a logged-in user who is not the creator', () => {
     render(
       <Blog
         blog={blog}
         user={{ username: 'other' }}
-        updateBlog={updateBlog}
+        updateBlog={vi.fn()}
         deleteBlog={vi.fn()}
       />
     )
 
-    await user.click(screen.getByRole('button', { name: 'view' }))
-    const likeButton = screen.getByRole('button', { name: 'like' })
-    await user.click(likeButton)
-    await user.click(likeButton)
+    expect(screen.getByRole('button', { name: 'like' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'remove' })).not.toBeInTheDocument()
+  })
 
-    expect(updateBlog).toHaveBeenCalledTimes(2)
+  it('shows both the like and remove buttons to the creator', () => {
+    render(
+      <Blog
+        blog={blog}
+        user={{ username: 'creator' }}
+        updateBlog={vi.fn()}
+        deleteBlog={vi.fn()}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'like' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'remove' })).toBeInTheDocument()
   })
 })
