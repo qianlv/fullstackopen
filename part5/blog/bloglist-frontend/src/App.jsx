@@ -124,9 +124,9 @@ const App = () => {
             <h2>blogs</h2>
             <Notification notification={notification} />
             <div>
-              <label>
+              <div>
                 {user.name} logged in <button onClick={handleLogout}>logout</button>
-              </label>
+              </div>
             </div>
             <Toggleable buttonLabel='create new blog' ref={blogFormRef}>
               <BlogForm createBlog={createBlog} />

@@ -12,7 +12,7 @@ const Blog = ({ user, blog, updateBlog, deleteBlog }) => {
   const [showDetail, setShowDetail] = useState(false)
   if (!showDetail) {
     return (
-      <div style={blogStyle}>
+      <div className='blog' style={blogStyle}>
         {blog.title} {blog.author}
         <button onClick={() => setShowDetail(true)}>view</button>
       </div>
@@ -27,7 +27,7 @@ const Blog = ({ user, blog, updateBlog, deleteBlog }) => {
   }
 
   return (
-    <div style={blogStyle}>
+    <div className='blog' style={blogStyle}>
       <div>
         {blog.title}
         <button onClick={() => setShowDetail(false)}>hide</button>
