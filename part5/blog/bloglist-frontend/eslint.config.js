@@ -46,5 +46,13 @@ export default [
         ...globals.vitest
       }
     }
+  },
+  {
+    files: ['e2e-tests/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node
+      }
+    }
   }
 ]
