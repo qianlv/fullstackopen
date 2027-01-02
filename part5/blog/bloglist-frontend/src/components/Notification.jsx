@@ -1,14 +1,14 @@
+import { Alert } from '@mui/material'
+
 const Notification = ({ notification }) => {
-  if (notification === null) {
+  if (!notification) {
     return null
   }
 
-  const { message, isError } = notification
-
   return (
-    <div className={isError ? 'error' : 'message'}>
-      {message}
-    </div>
+    <Alert style={{ marginTop: 10, marginBottom: 10 }} severity={notification.type}>
+      {notification.text}
+    </Alert>
   )
 }
 

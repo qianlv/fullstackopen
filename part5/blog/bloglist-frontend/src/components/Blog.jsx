@@ -1,22 +1,8 @@
-import { useState } from 'react'
+import { Card, CardContent, Typography, Stack, Button, Link } from '@mui/material'
 
 const Blog = ({ user, blog, updateBlog, deleteBlog }) => {
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5
-  }
-
-  const [showDetail, setShowDetail] = useState(false)
-  if (!showDetail) {
-    return (
-      <div className='blog' style={blogStyle}>
-        {blog.title} {blog.author}
-        <button onClick={() => setShowDetail(true)}>view</button>
-      </div>
-    )
+  if (!blog) {
+    return null
   }
 
   const incLikes = async () => {
@@ -27,27 +13,39 @@ const Blog = ({ user, blog, updateBlog, deleteBlog }) => {
   }
 
   return (
-    <div className='blog' style={blogStyle}>
-      <div>
-        {blog.title}
-        <button onClick={() => setShowDetail(false)}>hide</button>
-      </div>
-      <div>{blog.url}</div>
-      <div>
-        likes {blog.likes}
-        <button onClick={incLikes}>like</button>
-      </div>
-      <div>{blog.author}</div>
-      {
-        user.username === blog.user?.username
-        &&
-        <div>
-          <button onClick={() => deleteBlog(blog)}>remove</button>
-        </div>
-      }
-    </div>
+    <Card className='blog' sx={{ mt: 2 }}>
+      <CardContent>
+        <Typography variant='h5' component='h2' gutterBottom>
+          {blog.title}
+        </Typography>
+        <Typography variant='subtitle1' color='text.secondary' gutterBottom>
+          {blog.author}
+        </Typography>
+        <Link href={blog.url} target='_blank' rel='noopener noreferrer' sx={{ display: 'block', mb: 1 }}>
+          {blog.url}
+        </Link>
+        <Stack direction='row' spacing={2} alignItems='center'>
+          <Typography variant='body1'>
+            likes {blog.likes}
+          </Typography>
+          {
+            user && (
+              <Button variant='contained' size='small' onClick={incLikes}>
+                like
+              </Button>
+            )
+          }
+          {
+            user?.username === blog.user?.username && (
+              <Button variant='outlined' color='error' size='small' onClick={() => deleteBlog(blog)}>
+                remove
+              </Button>
+            )
+          }
+        </Stack>
+      </CardContent>
+    </Card>
   )
-
 }
 
 export default Blog
