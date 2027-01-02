@@ -69,7 +69,7 @@ const App = () => {
       setNewNumber('')
       notify(`Added ${ returnPerson.name }`)
     }).catch(error => {
-      notify(error.response.data.error, true)
+      notify(error.response?.data?.error ?? error.message, true)
     })
   }
   const handleDeletePerson = (id) => {
